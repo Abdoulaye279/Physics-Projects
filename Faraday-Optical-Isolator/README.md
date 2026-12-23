@@ -2,7 +2,7 @@
 
 Design of an optical isolator (polarizer at 0°, Faraday medium, polarizer at 45°) with Jones calculus, numerical maps in the (B, L) plane and a tolerance study.
 
-**Report (in French):** [Rapport_Projet3_Isolateur_Faraday.pdf](Rapport_Projet3_Isolateur_Faraday.pdf)
+**Report (in French):** [Rapport du projet electro avancé.pdf](Rapport%20du%20projet%20electro%20avanc%C3%A9.pdf)
 
 ## Objective and result
 
