@@ -1,0 +1,161 @@
+{
+  "rotateur_reciproque_45deg": {
+    "T_aller": 1.0,
+    "T_retour": 1.0
+  },
+  "simulation_breve": {
+    "eta=1.0": {
+      "ecart_max_numerique_analytique": 4.440892098500626e-16,
+      "delta_max_analytique_deg": 1.8121537470039744,
+      "delta_max_aller_deg": 30.000000000000004,
+      "delta_max_retour_deg": 1.8121537470039744,
+      "intervalle_numerique_deg": [
+        -1.799999999999999,
+        1.8000000000000005
+      ],
+      "pas_grille_deg": 0.05
+    },
+    "eta=0.8": {
+      "ecart_max_numerique_analytique": 4.440892098500626e-16,
+      "delta_max_analytique_deg": 2.0261339721915568,
+      "delta_max_aller_deg": 14.477512185929918,
+      "delta_max_retour_deg": 2.0261339721915568,
+      "intervalle_numerique_deg": [
+        -2.0,
+        2.0
+      ],
+      "pas_grille_deg": 0.05
+    }
+  },
+  "cartes_BL": {
+    "nb_points": 105161,
+    "nb_points_admissibles": 3539,
+    "B_min_admissible_grille_T": 0.255,
+    "B_min_admissible_analytique_T": 0.2504352899726922
+  },
+  "extinction_finie": {
+    "eta=1.0": {
+      "T_retour_min": 0.0001,
+      "I_max_dB": 40.0,
+      "A_inv_max_dB": 40.0,
+      "delta_max_analytique_deg": 1.7192173096990087,
+      "intervalle_numerique_deg": [
+        -1.6999999999999995,
+        1.700000000000001
+      ]
+    },
+    "eta=0.8": {
+      "T_retour_min": 8e-05,
+      "I_max_dB": 40.0,
+      "A_inv_max_dB": 40.96910013008056,
+      "delta_max_analytique_deg": 1.943464229530477,
+      "intervalle_numerique_deg": [
+        -1.9000000000000004,
+        1.9000000000000004
+      ]
+    }
+  },
+  "compromis": {
+    "B_min_T": 0.2617993877991494,
+    "L45_max_mm": 30.000000000000004,
+    "pertes_dB_Bmin": 0.6514417228548777,
+    "pertes_dB_Bmax": 0.17054704423023032,
+    "delta_max_deg_Bmin": 1.8674526860424012,
+    "delta_max_deg_Bmax": 1.7570663738345815
+  },
+  "fiche_finale": {
+    "B_T": 1.0,
+    "L_mm": 7.853981633974484,
+    "eta": 0.9614911598014075,
+    "r": 0.0001,
+    "cas": {
+      "nominal": {
+        "T_aller": 0.9614911598014075,
+        "T_retour": 9.614911598014075e-05,
+        "pertes_dB": 0.17054704423023032,
+        "A_inv_dB": 40.17054704423023,
+        "I_dB": 40.0,
+        "objectifs_tenus": true
+      },
+      "champ +2 %": {
+        "T_aller": 0.9612539646001772,
+        "T_retour": 0.0003333443172102,
+        "pertes_dB": 0.1716185598070324,
+        "A_inv_dB": 34.77106944244098,
+        "I_dB": 34.59945088263395,
+        "objectifs_tenus": true
+      },
+      "champ -2 %": {
+        "T_aller": 0.9612539646001774,
+        "T_retour": 0.0003333443172102071,
+        "pertes_dB": 0.17161855980703136,
+        "A_inv_dB": 34.77106944244089,
+        "I_dB": 34.59945088263386,
+        "objectifs_tenus": true
+      },
+      "P2 +1 deg": {
+        "T_aller": 0.9611983318691645,
+        "T_retour": 0.00038897704822300294,
+        "pertes_dB": 0.17186991572512877,
+        "A_inv_dB": 34.10076023672164,
+        "I_dB": 33.928890320996516,
+        "objectifs_tenus": true
+      },
+      "P2 -1 deg": {
+        "T_aller": 0.9611983318691648,
+        "T_retour": 0.0003889770482230118,
+        "pertes_dB": 0.17186991572512722,
+        "A_inv_dB": 34.10076023672155,
+        "I_dB": 33.928890320996416,
+        "objectifs_tenus": true
+      },
+      "champ +2 % et P2 +1 deg": {
+        "T_aller": 0.9614882312277053,
+        "T_retour": 0.00115297782340856,
+        "pertes_dB": 0.17056027228045956,
+        "A_inv_dB": 29.38179045926388,
+        "I_dB": 29.211230186983418,
+        "objectifs_tenus": false
+      }
+    },
+    "tolerance_delta_deg": 1.7570663738345815,
+    "tolerance_relative_B_ou_L_pct": 3.9045919418546258,
+    "tolerance_orientation_P2_deg": 1.7570663738345815
+  },
+  "defauts_cumules": {
+    "fraction_rectangle_admissible": 0.9923792104862064,
+    "condition_analytique": "|pi/4 * dB/B + epsilon| <= delta_max"
+  },
+  "convergence": {
+    "N": [
+      51,
+      101,
+      201,
+      401,
+      801,
+      1601,
+      3201,
+      6401
+    ],
+    "pas_deg": [
+      0.4,
+      0.2,
+      0.1,
+      0.05,
+      0.025,
+      0.0125,
+      0.00625,
+      0.003125
+    ],
+    "erreur_deg": [
+      0.2121537470039728,
+      0.01215374700397372,
+      0.01215374700397372,
+      0.01215374700397372,
+      0.01215374700397372,
+      0.01215374700397372,
+      0.005903747003973711,
+      0.0027787470039731107
+    ]
+  }
+}

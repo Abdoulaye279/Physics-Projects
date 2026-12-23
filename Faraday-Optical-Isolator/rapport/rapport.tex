@@ -1,0 +1,864 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,graphicx,caption,array}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\renewcommand{\figurename}{Fig.}
+\renewcommand{\tablename}{Tab.}
+\renewcommand{\abstractname}{Résumé}
+\renewcommand{\refname}{Références}
+\renewcommand{\proofname}{Démonstration}
+\theoremstyle{plain}\newtheorem{prop}{Proposition}
+\numberwithin{equation}{section}
+\newcommand{\Vu}{\ \mathrm{rad\,T^{-1}\,m^{-1}}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\eqnum}[1]{(\ref{#1})}
+\newcommand{\Ta}{T_{\rightarrow}}
+\newcommand{\Tr}{T_{\leftarrow}}
+\newcommand{\aabs}{\alpha_{\mathrm{abs}}}
+\emergencystretch=1.5em
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\title{\textbf{Conception d'un isolateur optique à effet Faraday}\\[2pt]
+\large Projet 3, Électromagnétisme avancé, 2\textsuperscript{e} année}
+\author{}
+\date{Décembre 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent On conçoit un isolateur formé d'un polariseur à $0^\circ$, d'un milieu de Faraday ($V=100\Vu$, $\aabs=5$\,m$^{-1}$) et d'un polariseur à $45^\circ$, avec pour objectifs $\Ta\geq0{,}75$ et $\Tr\leq10^{-3}$. Le calcul de Jones dans les axes fixes du laboratoire établit la non-réciprocité et les transmissions $\Ta=\eta\cos^2\delta$, $\Tr=\eta\sin^2\delta$. La contrainte inverse fixe seule la tolérance : $|\delta|\leq1{,}81^\circ$ pour $\eta=1$ et des polariseurs idéaux ; l'extinction finie $r=10^{-4}$ la réduit de $5\,\%$ et plafonne le contraste à $40$\,dB. Dans le plan $(B,L)$, les configurations admissibles forment une bande étroite autour de $VBL=\pi/4$ ($\pm3{,}9\,\%$), pour $B\geq0{,}25$\,T. La configuration retenue, $B=1$\,T et $L=7{,}85$\,mm, donne $\Ta=0{,}961$ et $\Tr=9{,}6\times10^{-5}$ ; elle supporte séparément une erreur de champ de $\pm2\,\%$ et un défaut d'orientation de $\pm1^\circ$, mais pas leur cumul. Les annexes prolongent l'étude à un matériau réel (TGG à 1064\,nm).
+\end{abstract}
+
+%======================================================================
+\section{Objectif et problématique}\label{sec:obj}
+Une lumière réfléchie qui revient dans un laser perturbe son fonctionnement. L'isolateur doit transmettre le sens direct et bloquer le sens inverse. Problématique : \emph{quel compromis entre rotation, pertes et tolérance aux défauts de réglage permet d'atteindre simultanément}
+\begin{equation}\label{eq:obj}
+\Ta\geq0{,}75\qquad\text{et}\qquad\Tr\leq10^{-3}\quad(\Leftrightarrow A_{\mathrm{inv}}\geq30\ \mathrm{dB})\ ?
+\end{equation}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.9\textwidth]{fig1_schema_generique.pdf}
+\caption{Montage et deux sens de propagation. Aller : entrée à $0^\circ$, sortie à $45^\circ$ transmise par $P_2$. Retour : entrée à $45^\circ$, rotation de $+45^\circ$ dans le même sens, état à $90^\circ$ bloqué par $P_1$. Pastilles : polarisation vue face au faisceau.}\label{fig:schema}
+\end{figure}
+
+%======================================================================
+\section{Hypothèses et conventions}\label{sec:hyp}
+\begin{itemize}\itemsep0pt
+\item Onde plane monochromatique, dépendance $e^{-i\omega t}$, $k_0=\omega/c$ ; axes fixes $(x,y)$ du laboratoire pour les deux sens, azimuts mesurés de $x$ vers $y$.
+\item Milieu linéaire, homogène, sans activité optique naturelle ; $\mathbf B=B\,\mathbf e_z$ uniforme ; modes $\mathbf e_\pm=(\mathbf e_x\pm i\mathbf e_y)/\sqrt2$, d'indices $\tilde n_\pm=n\mp bB+i\kappa$ (même absorption pour les deux modes).
+\item Réflexions aux interfaces négligées ; transmissions définies pour \emph{une} traversée ; entrée alignée sur le polariseur d'entrée du sens considéré ($0^\circ$ à l'aller, $45^\circ$ au retour).
+\item Matrices de la fiche : $R(\phi)=\begin{pmatrix}\cos\phi&\sin\phi\\-\sin\phi&\cos\phi\end{pmatrix}$, $P_r(\phi)=R(-\phi)\begin{pmatrix}1&0\\0&\sqrt r\end{pmatrix}R(\phi)$ ; $r=0$ : polariseur idéal.
+\end{itemize}
+
+\begin{table}[htbp]\centering\small
+\caption{Paramètres de l'étude (valeurs pédagogiques de la fiche).}\label{tab:param}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Grandeur & Symbole & Valeur & Rôle\\
+\midrule
+Constante de Verdet & $V$ & $100\Vu$ & $\theta_F=VBL$\\
+Absorption en intensité & $\aabs$ & $5$\,m$^{-1}$ & $\eta=e^{-\aabs L}$\\
+Champ, longueur & $B,\ L$ & $0{,}1$ à $1$\,T ; $1$ à $30$\,mm & domaine de conception\\
+Extinction des polariseurs & $r$ & $0$ ou $10^{-4}$ & fuite de l'axe bloqué\\
+Défauts étudiés & $\Delta B/B,\ \varepsilon$ & $\pm2\,\%$ ; $\pm1^\circ$ & champ ; orientation de $P_2$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Modèle théorique}\label{sec:theo}
+
+\subsection{Modes circulaires, rotation et absorption}\label{sec:q1}
+Une onde polarisée selon $x$ se décompose en $\mathbf e_x=(\mathbf e_++\mathbf e_-)/\sqrt2$. Chaque mode se propage avec $e^{ik_0\tilde n_\pm z}$ :
+\begin{align}
+\mathbf E(L)&=\tfrac{1}{\sqrt2}\Big(\mathbf e_+e^{ik_0(n-bB+i\kappa)L}+\mathbf e_-e^{ik_0(n+bB+i\kappa)L}\Big)
+=\frac{e^{ik_0nL}e^{-k_0\kappa L}}{2}\Big[\begin{pmatrix}1\\ i\end{pmatrix}e^{-i\varphi}+\begin{pmatrix}1\\ -i\end{pmatrix}e^{i\varphi}\Big],\quad \varphi=k_0bBL,\nonumber\\
+&=e^{ik_0nL}e^{-k_0\kappa L}\begin{pmatrix}\cos\varphi\\ \sin\varphi\end{pmatrix}.\label{eq:EL}
+\end{align}
+La polarisation reste rectiligne et tourne de $x$ vers $y$ d'un angle $\varphi$ ; l'intensité est multipliée par $|e^{-k_0\kappa L}|^2$ :
+\begin{equation}\label{eq:VF}
+\theta_F=k_0\,b\,BL=VBL,\qquad V=k_0b=\frac{\omega\,b(\omega)}{c},\qquad \eta=e^{-2k_0\kappa L}=e^{-\aabs L}.
+\end{equation}
+$V$ dépend de la pulsation par le facteur $\omega$ et par la dispersion de $b(\omega)$ (§\ref{sec:origine}).
+
+\subsection{Origine physique de $b$ et dispersion de $V$}\label{sec:origine}
+Le modèle $\tilde n_\pm=n\mp bB+i\kappa$ de la fiche découle du tenseur diélectrique d'un milieu isotrope sous champ.
+
+\subsubsection{Tenseur gyrotrope}
+Milieu isotrope placé dans $\mathbf{B}=B\,\hat{\mathbf z}$ \cite{saleh}. Les relations d'Onsager imposent
+\begin{equation}\label{eq:onsager}
+\varepsilon_{ij}(\mathbf B)=\varepsilon_{ji}(-\mathbf B)
+\quad\Longrightarrow\quad
+\varepsilon_{ij}=\varepsilon^{(s)}_{ij}(B^2)+\varepsilon^{(a)}_{ij}(\mathbf B),\qquad \varepsilon^{(a)}_{ij}=-\varepsilon^{(a)}_{ji},\ \ \varepsilon^{(a)}(-\mathbf B)=-\varepsilon^{(a)}(\mathbf B).
+\end{equation}
+Au premier ordre en $B$, avec $g=\gamma_g B$ réel (milieu sans pertes, $\bm\varepsilon^\dagger=\bm\varepsilon$) :
+\begin{equation}\label{eq:tenseur}
+\bm{\varepsilon}=\begin{pmatrix}\varepsilon & -ig & 0\\ ig & \varepsilon & 0\\ 0&0&\varepsilon_z\end{pmatrix},\qquad \bm\varepsilon^{T}\neq\bm\varepsilon .
+\end{equation}
+Le théorème de réciprocité de Lorentz exige $\bm\varepsilon=\bm\varepsilon^T$ ; \eqnum{eq:tenseur} le viole.
+
+Onde plane $\mathbf E=\mathbf E_\perp e^{i(kz-\omega t)}$, $k_0=\omega/c$, $\nabla\cdot\mathbf E=0$ :
+\begin{equation}
+\nabla\times\nabla\times\mathbf E=k_0^2\,\bm\varepsilon\,\mathbf E
+\quad\Longrightarrow\quad
+n^2\mathbf E_\perp=\begin{pmatrix}\varepsilon&-ig\\ ig&\varepsilon\end{pmatrix}\mathbf E_\perp,\qquad n=\frac{k}{k_0}.
+\end{equation}
+\begin{equation}\label{eq:modes}
+\det\begin{pmatrix}\varepsilon-n^2&-ig\\ ig&\varepsilon-n^2\end{pmatrix}=(\varepsilon-n^2)^2-g^2=0
+\quad\Longrightarrow\quad
+n_\pm^2=\varepsilon\pm g,\qquad \mathbf e_\pm=\frac{\hat{\mathbf x}\pm i\hat{\mathbf y}}{\sqrt2}.
+\end{equation}
+
+Avec $n=\sqrt\varepsilon$ et $|g|\ll\varepsilon$, $n_\pm\simeq n\pm g/(2n)$ : le modèle de la fiche correspond à $bB=-g/(2n)$, d'où $V=k_0b=-\pi\gamma_g/(n\lambda)$ avec $g=\gamma_gB$.
+
+
+
+\begin{equation}
+V(\lambda,T)=V_A(\lambda)+V_B(\lambda)+\frac{C(\lambda)}{T}\qquad(\text{termes diamagnétique, de Van Vleck, paramagnétique}).
+\end{equation}
+
+\subsubsection{Terme diamagnétique}
+Théorème de Larmor : chaque hélicité voit $\omega\pm\omega_L$, $\omega_L=eB/(2m_e)$.
+\begin{align}
+n_\pm(\omega)&=n(\omega\pm\omega_L)\ \Rightarrow\ n_--n_+\simeq-2\omega_L\frac{\dd n}{\dd\omega}=-\frac{eB}{m_e}\frac{\dd n}{\dd\omega},\qquad
+\frac{\dd n}{\dd\omega}=-\frac{\lambda^2}{2\pi c}\frac{\dd n}{\dd\lambda},\nonumber\\
+\theta&=\frac{\pi L}{\lambda}(n_--n_+)=\frac{eBL}{2m_ec}\,\lambda\frac{\dd n}{\dd\lambda}
+\quad\Longrightarrow\quad
+V_A=\gamma_a\,\frac{e}{2m_ec}\,\lambda\frac{\dd n}{\dd\lambda},\qquad \frac{e}{2m_ec}=293\Vu .\label{eq:becquerel}
+\end{align}
+$\gamma_a\simeq0{,}7$ (anomalie magnéto-optique). Silice à 633\,nm : $\lambda\,\dd n/\dd\lambda\simeq-0{,}019$, $|V_A|\simeq4\Vu$.
+
+\subsubsection{Terme paramagnétique}
+Sous-niveaux Zeeman de populations $p_\pm$ ; chaque hélicité est absorbée depuis un sous-niveau différent. Pour une transition $(\omega_0,d)$, le terme antirésonant échange les hélicités :
+\begin{equation}
+g(\omega)=\frac{N|d|^2}{\varepsilon_0\hbar}\,(p_--p_+)\Big[\frac{1}{\omega_0-\omega}-\frac{1}{\omega_0+\omega}\Big]
+=\frac{N|d|^2}{\varepsilon_0\hbar}\,(p_--p_+)\,\frac{2\omega}{\omega_0^2-\omega^2},\qquad g(-\omega)=-g(\omega).
+\end{equation}
+Équilibre thermique, $\mu_{\mathrm{eff}}B\ll k_BT$ (loi de Curie) :
+\begin{equation}
+p_--p_+=\tanh\frac{\mu_{\mathrm{eff}}B}{k_BT}\simeq\frac{\mu_{\mathrm{eff}}B}{k_BT}.
+\end{equation}
+Avec $\theta/L=\omega|g|/(2nc)$ et $\omega=2\pi c/\lambda$ :
+\begin{equation}\label{eq:VC}
+\frac{\theta}{BL}\propto\frac1T\,\frac{\omega^2}{\omega_0^2-\omega^2}=\frac1T\,\frac{\lambda_0^2}{\lambda^2-\lambda_0^2}
+\quad\Longrightarrow\quad
+V_C(\lambda,T)=\frac{E(T)}{\lambda^2-\lambda_0^2},\qquad E(T)=\frac{E_0T_0}{T}.
+\end{equation}
+
+\subsubsection{Ordre de grandeur et dispersion : TGG}
+Moindres carrés de \eqnum{eq:VC} sur les valeurs mesurées du TGG à 405, 532, 635 et 1064\,nm \cite{rsc} (Fig.~\ref{fig:verdet}) :
+\begin{equation}
+E=40{,}1\ \mathrm{rad\,\mu m^2\,T^{-1}\,m^{-1}},\qquad \lambda_0=0{,}281\ \mu\mathrm m,\qquad V(1550\ \mathrm{nm})=17{,}2\Vu .
+\end{equation}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.66\textwidth]{fig2_verdet.pdf}
+\caption{$|V(\lambda)|$ du TGG et du TSAG céramique \cite{rsc} ; ajustement de \eqnum{eq:VC} sur le TGG (écart maximal $5\,\%$).}\label{fig:verdet}
+\end{figure}
+\begin{align}
+\frac1V\frac{\partial V}{\partial\lambda}&=-\frac{2\lambda}{\lambda^2-\lambda_0^2}=-2{,}02\ \mu\mathrm m^{-1},&
+\frac1V\frac{\partial V}{\partial T}&=-\frac1T=-3{,}41\times10^{-3}\ \mathrm K^{-1},\label{eq:sens}\\
+\frac{\partial\theta}{\partial\lambda}&=-0{,}091\ ^\circ/\mathrm{nm},&
+\frac{\partial\theta}{\partial T}&=-0{,}154\ ^\circ/\mathrm K\qquad(\theta=45^\circ).\nonumber
+\end{align}
+À 77\,K : $V(77)/V(293)=293/77=3{,}8$ \cite{zhel}.
+
+
+
+\subsection{Matrices de Jones à l'aller et au retour}\label{sec:q2}
+Une rotation active d'angle $\theta$ de $x$ vers $y$ s'écrit $R(-\theta)$. D'après \eqnum{eq:EL}, le milieu agit à l'aller par
+\begin{equation}
+M_\rightarrow=\sqrt\eta\,e^{ik_0nL}\,R(-\theta_F).
+\end{equation}
+\begin{prop}\label{prop:nonrec}
+Dans les axes fixes $(x,y)$, le milieu de Faraday a la même matrice dans les deux sens : $M_\leftarrow=M_\rightarrow$. Un rotateur d'activité optique naturelle réglé à $\theta$ à l'aller vérifie au contraire $M_\leftarrow=\sqrt\eta\,R(+\theta)=M_\rightarrow^T$.
+\end{prop}
+\begin{proof}
+L'équation d'onde $\nabla\times\nabla\times\mathbf E=k_0^2\bm\varepsilon\mathbf E$ ne fait intervenir $\mathbf k$ que par $k^2$ : pour $k\to-k$, les vecteurs propres restent $\mathbf e_\pm$ (fixes dans le laboratoire) avec les mêmes indices $\tilde n_\pm=n\mp bB+i\kappa$, car $bB$ est attaché au sens de rotation du champ autour de $\mathbf B$, qui ne change pas. Chaque mode acquiert la même phase $e^{ik_0\tilde n_\pm L}$ : $M_\leftarrow=M_\rightarrow$, et la rotation garde le signe de $B$ (de $x$ vers $y$ pour $bB>0$). En activité optique naturelle, le terme gyrotrope est proportionnel à $\mathbf k$ ; il change de signe au retour, donc $\theta\to-\theta$.
+\end{proof}
+Chaînes complètes (de droite à gauche, dans l'ordre de traversée) :
+\begin{equation}\label{eq:chaines}
+J_\rightarrow=P_r(\tfrac\pi4)\,M\,P_r(0),\ \ \mathbf u_\rightarrow=\mathbf e_x ;\qquad
+J_\leftarrow=P_r(0)\,M\,P_r(\tfrac\pi4),\ \ \mathbf u_\leftarrow=\tfrac{1}{\sqrt2}(\mathbf e_x+\mathbf e_y).
+\end{equation}
+
+\subsection{Transmissions directe et inverse}\label{sec:q3}
+Polariseurs idéaux. Le polariseur à $\phi$ projette sur $\hat{\mathbf u}_\phi=(\cos\phi,\sin\phi)$ ; avec $\theta_F=\pi/4+\delta$ :
+\begin{align}
+\Ta&=\big|\hat{\mathbf u}_{\pi/4}^{T}\,\sqrt\eta\,R(-\theta_F)\,\mathbf e_x\big|^2=\eta\cos^2\!\big(\theta_F-\tfrac\pi4\big)=\eta\cos^2\delta,\label{eq:Ta}\\
+\Tr&=\big|\mathbf e_x^{T}\,\sqrt\eta\,R(-\theta_F)\,\hat{\mathbf u}_{\pi/4}\big|^2=\eta\cos^2\!\big(\theta_F+\tfrac\pi4\big)=\eta\sin^2\delta,\qquad \Ta+\Tr=\eta .\label{eq:Tr}
+\end{align}
+Rotateur réciproque réglé à $\theta=\pi/4+\delta$ : au retour, $R(+\theta)$ ramène $45^\circ$ vers $-\delta$,
+\begin{equation}
+\Tr^{\mathrm{rec}}=\eta\cos^2\!\big(\tfrac\pi4-\theta\big)=\eta\cos^2\delta=\Ta,\qquad M_\leftarrow M_\rightarrow=\eta\,\mathrm{I}_2\ :\ \text{aucune isolation (Fig.~\ref{fig:rec})}.
+\end{equation}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.5\textwidth]{fig_reciproque.pdf}
+\caption{Transmissions en fonction de la rotation à l'aller ($\eta=1$, polariseurs idéaux) : milieu de Faraday et rotateur réciproque. Seul le premier annule $\Tr$ à $45^\circ$ ; pour le second, $\Tr=\Ta$ quel que soit $\theta$.}\label{fig:rec}
+\end{figure}
+
+\subsection{Longueur à $45^\circ$ et transmission}\label{sec:q4}
+\begin{equation}\label{eq:L45}
+L_{45}=\frac{\pi}{4VB},\qquad \eta_{45}=\exp\!\Big(-\frac{\pi\aabs}{4VB}\Big),\qquad -10\log_{10}\eta_{45}=4{,}343\,\aabs L_{45}\ \mathrm{dB}.
+\end{equation}
+
+\begin{table}[htbp]\centering\small
+\caption{Configuration à $45^\circ$ en fonction du champ ($V=100\Vu$, $\aabs=5$\,m$^{-1}$).}\label{tab:L45}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$B$ (T) & $L_{45}$ (mm) & $\eta_{45}$ & Pertes directes (dB)\\
+\midrule
+$0{,}262$ & $30{,}0$ & $0{,}861$ & $0{,}65$\\
+$0{,}5$ & $15{,}7$ & $0{,}924$ & $0{,}34$\\
+$1{,}0$ & $7{,}85$ & $0{,}961$ & $0{,}17$\\
+\bottomrule
+\end{tabular}
+\end{table}
+Sous $0{,}262$\,T, $L_{45}>30$\,mm : $45^\circ$ est hors d'atteinte. Les pertes sont proportionnelles à $L_{45}\propto1/B$ : augmenter le champ raccourcit le milieu et réduit l'absorption (et, pour un matériau réel, les effets thermiques, Annexe~\ref{ann:therm}).
+
+\subsection{Indicateurs}\label{sec:q5}
+\begin{equation}\label{eq:ind}
+I=10\log_{10}\frac{\Ta}{\Tr}=10\log_{10}\cot^2\delta,\qquad
+A_{\mathrm{inv}}=-10\log_{10}\Tr=\underbrace{-10\log_{10}\eta}_{\text{absorption}}\ \underbrace{-\,10\log_{10}\sin^2\delta}_{\text{rotation}} .
+\end{equation}
+$I$ mesure le contraste entre sens et ne dépend pas de l'absorption isotrope, qui multiplie $\Ta$ et $\Tr$ par le même $\eta$. $A_{\mathrm{inv}}$ mesure l'atténuation absolue du retour ; l'absorption l'augmente de $4{,}343\,\aabs L$\,dB, au prix d'une perte égale à l'aller.
+
+\subsection{Polariseurs à extinction finie}\label{sec:ext}
+À l'aller, $P_r(0)\mathbf e_x=\mathbf e_x$ ; après le milieu, $\sqrt\eta(\cos\theta_F,\sin\theta_F)$ a pour composantes $\cos\delta$ sur l'axe passant de $P_2$ et $\sin\delta$ sur son axe bloqué, transmises avec les amplitudes $1$ et $\sqrt r$. Au retour, l'état $(-\sin\delta,\cos\delta)$ rencontre $P_1$ :
+\begin{equation}\label{eq:ext}
+\Ta=\eta\big(\cos^2\delta+r\sin^2\delta\big),\qquad \Tr=\eta\big(\sin^2\delta+r\cos^2\delta\big),\qquad
+I_{\max}=-10\log_{10}r=40\ \mathrm{dB}.
+\end{equation}
+
+\subsection{Défauts de réglage et tolérance analytique}\label{sec:def}
+Erreur de champ : $\theta_F=\frac\pi4(1+\Delta B/B)$, soit $\delta=\frac\pi4\,\Delta B/B$ ($0{,}9^\circ$ pour $2\,\%$) ; une erreur relative sur $L$ agit de même. Second polariseur à $\phi_2=\frac\pi4+\varepsilon$, entrée inverse alignée sur cet axe réel : l'aller projette sur $\theta_F-\phi_2=\delta-\varepsilon$, le retour part de $\phi_2$, tourne de $\theta_F$ et se projette sur $x$, avec $\cos(\phi_2+\theta_F)=-\sin(\delta+\varepsilon)$ :
+\begin{equation}\label{eq:eps}
+\Ta=\eta\big[\cos^2(\delta-\varepsilon)+r\sin^2(\delta-\varepsilon)\big],\qquad
+\Tr=\eta\big[\sin^2(\delta+\varepsilon)+r\cos^2(\delta+\varepsilon)\big].
+\end{equation}
+Le retour ne dépend que de $\delta+\varepsilon$ : une rotation de $P_2$ peut compenser une erreur de champ. Les inégalités \eqnum{eq:obj} appliquées à \eqnum{eq:ext} donnent la tolérance analytique
+\begin{equation}\label{eq:tol}
+|\delta|\leq\delta_{\max}=\min\big(\delta_\rightarrow,\delta_\leftarrow\big),\qquad
+\cos^2\delta_\rightarrow=\frac{0{,}75/\eta-r}{1-r},\qquad \sin^2\delta_\leftarrow=\frac{10^{-3}/\eta-r}{1-r}.
+\end{equation}
+
+\subsection{Biréfringence linéaire résiduelle}\label{sec:biref}
+On note ici $\mathcal R(\theta)=e^{-i\theta\sigma_2}=R(-\theta)$ la rotation active de $x$ vers $y$, $\sigma_{1,2,3}$ les matrices de Pauli, $\hat{\mathbf u}=(\mathbf e_x+\mathbf e_y)/\sqrt2$, $\eta=1$.
+
+\begin{prop}\label{prop:fuite}
+Soit un cristal homogène de rotation $\theta$ et de retard linéaire $\Gamma$ d'axes à $\psi$. Alors
+\begin{equation}\label{eq:fuite_exacte}
+T_\leftarrow=\frac12\Big[\Big(\cos s-\frac{\theta}{s}\sin s\Big)^2+\frac{\sin^2s}{s^2}\,\frac{\Gamma^2}{4}\,(1+\sin4\psi)\Big],\qquad s=\sqrt{\theta^2+\Gamma^2/4},
+\end{equation}
+et, pour $\theta=\pi/4$ et $\Gamma\ll1$,
+\begin{equation}\label{eq:fuite}
+T_\leftarrow\simeq\frac{\Gamma^2}{\pi^2}\,(1+\sin4\psi),\qquad \big\langle T_\leftarrow\big\rangle_\psi=\frac{\Gamma^2}{\pi^2}.
+\end{equation}
+\end{prop}
+\begin{proof}
+Les générateurs $\sigma_1,\sigma_2,\sigma_3$ ne commutent pas ; la matrice du cristal est l'exponentielle de leur somme :
+\begin{equation*}
+J=\exp\!\big[-i\,\mathbf a\cdot\bm\sigma\big],\quad \mathbf a=\big(\tfrac\Gamma2\sin2\psi,\ \theta,\ \tfrac\Gamma2\cos2\psi\big),\quad |\mathbf a|=s,
+\qquad J=\cos s\,\mathrm{I}_2-i\,\frac{\sin s}{s}\,\mathbf a\cdot\bm\sigma .
+\end{equation*}
+$\sigma_1,\sigma_3$ sont symétriques (réciproques), $\sigma_2$ est non réciproque et garde son signe : $J_\leftarrow=J$. Avec $\hat{\mathbf x}^T\sigma_1\hat{\mathbf u}=\hat{\mathbf x}^T\sigma_3\hat{\mathbf u}=1/\sqrt2$ et $\hat{\mathbf x}^T\sigma_2\hat{\mathbf u}=-i/\sqrt2$ :
+\begin{equation*}
+\hat{\mathbf x}^TJ\hat{\mathbf u}=\frac{1}{\sqrt2}\Big[\cos s-\frac{\theta}{s}\sin s-i\,\frac{\sin s}{s}\,\frac\Gamma2\,(\sin2\psi+\cos2\psi)\Big],
+\end{equation*}
+et $(\sin2\psi+\cos2\psi)^2=1+\sin4\psi$, d'où \eqnum{eq:fuite_exacte}. Pour $\theta=\pi/4$, $\Gamma\to0$ : $\cos s-(\theta/s)\sin s=O(\Gamma^2)$ et $\sin^2\theta/\theta^2=8/\pi^2$, d'où \eqnum{eq:fuite}.
+\end{proof}
+Contrôle numérique (exponentielle matricielle exacte) : $\Gamma=0{,}05$ donne $\langle T_\leftarrow\rangle=2{,}533\times10^{-4}=\Gamma^2/\pi^2$.
+
+Avec la fuite \eqnum{eq:ext} des polariseurs ($r=1/ER$, $\eta=1$) et des contributions incohérentes :
+\begin{equation}\label{eq:I}
+\boxed{\ I\simeq-10\log_{10}\Big(\sin^2\delta+\frac1{ER}+\frac{\langle\Gamma^2\rangle}{\pi^2}\Big)\ }
+\end{equation}
+$I\geq35$\,dB impose, pour chaque terme isolé, $\leq3{,}16\times10^{-4}$ : $|\delta|\leq1{,}02^\circ$, $ER\geq35$\,dB, $\Gamma_{\mathrm{rms}}\leq0{,}056$\,rad $=\lambda/112$.
+
+
+
+%======================================================================
+\section{Méthode numérique}\label{sec:num}
+Le script \texttt{isolateur\_faraday.py} (Python, NumPy, Matplotlib ; dépendances dans \texttt{requirements.txt} ; lancement \texttt{python isolateur\_faraday.py}, 10\,s) construit $R(\phi)$, $P_r(\phi)$ et $M$ tels que définis en §\ref{sec:hyp}, forme les produits \eqnum{eq:chaines} et calcule $T=\|J\mathbf u\|^2$. Les formules analytiques ne servent que de contrôle.
+\begin{itemize}\itemsep0pt
+\item Simulation brève : $\delta\in[-10^\circ,10^\circ]$, $401$ points (pas $0{,}05^\circ$), $\eta=1$ et $0{,}8$.
+\item Cartes : grille $181\times581$ sur $B\in[0{,}1;1]$\,T ($\Delta B=5$\,mT) et $L\in[1;30]$\,mm ($\Delta L=0{,}05$\,mm), formules générales $\Ta=\eta\cos^2(\theta_F-\pi/4)$, $\Tr=\eta\cos^2(\theta_F+\pi/4)$ valables pour tout $\theta_F$, contrôlées en un point par le produit de matrices.
+\item Lecture des intervalles : plus grand ensemble contigu de points satisfaisant \eqnum{eq:obj} et contenant $\delta=0$ ; l'erreur de lecture est bornée par le pas.
+\item Échelle logarithmique : le zéro exact $\Tr(\delta=0)=0$ est retiré du tracé et signalé séparément.
+\end{itemize}
+Vérifications automatiques (\texttt{assert}) : $M^\dagger M=\eta\,\mathrm I_2$ ; $P_0(\phi)^2=P_0(\phi)$ ; $\Ta=\eta$ et $\Tr=0$ en $\delta=0$ ; $\Ta+\Tr=\eta$ ; rotateur réciproque sans isolation ; écart produit de matrices / formules $\leq4{,}4\times10^{-16}$. Les écarts numériques sont donc l'arrondi machine ($10^{-16}$) et la discrétisation des grilles ($0{,}05^\circ$, $5$\,mT, $0{,}05$\,mm) ; tout écart plus grand relève de la physique.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.5\textwidth]{fig_convergence.pdf}
+\caption{Erreur de lecture de la borne $\delta_{\max}$ ($\eta=1$, $r=0$) en fonction du pas de la grille en $\delta$ ($51$ à $6\,401$ points). L'erreur reste sous le pas : c'est une erreur de discrétisation, pas un effet physique.}\label{fig:conv}
+\end{figure}
+Contrôle de convergence (Fig.~\ref{fig:conv}) : l'erreur de lecture est toujours positive et inférieure au pas ; elle vaut $0{,}012^\circ$ pour $401$ points et ne décroît que lorsque la grille passe plus près de la borne exacte.
+
+%======================================================================
+\section{Résultats}\label{sec:res}
+
+\subsection{Simulation brève}\label{sec:resbreve}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.95\textwidth]{fig_simulation_breve.pdf}
+\caption{(a) $\Ta$ et (b) $\Tr$ en fonction de $\delta$, polariseurs idéaux, $\eta=1$ (trait plein) et $0{,}8$ (tirets). Pointillés : objectifs \eqnum{eq:obj}. Le zéro exact $\Tr(0)=0$ est signalé par la flèche.}\label{fig:breve}
+\end{figure}
+
+\begin{table}[htbp]\centering\small
+\caption{Intervalles satisfaisant \eqnum{eq:obj} : tolérance analytique \eqnum{eq:tol} et lecture sur la grille de pas $0{,}05^\circ$.}\label{tab:interv}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Cas & $\delta_\rightarrow$ (aller) & $\delta_\leftarrow$ (retour) & $\delta_{\max}$ analytique & Lecture numérique\\
+\midrule
+$\eta=1$, $r=0$ & $30{,}0^\circ$ & $1{,}812^\circ$ & $1{,}812^\circ$ & $[-1{,}80^\circ;1{,}80^\circ]$\\
+$\eta=0{,}8$, $r=0$ & $14{,}5^\circ$ & $2{,}026^\circ$ & $2{,}026^\circ$ & $[-2{,}00^\circ;2{,}00^\circ]$\\
+$\eta=1$, $r=10^{-4}$ & $30{,}0^\circ$ & $1{,}719^\circ$ & $1{,}719^\circ$ & $[-1{,}70^\circ;1{,}70^\circ]$\\
+$\eta=0{,}8$, $r=10^{-4}$ & $14{,}5^\circ$ & $1{,}943^\circ$ & $1{,}943^\circ$ & $[-1{,}90^\circ;1{,}90^\circ]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La contrainte directe n'est jamais limitante sur $[-10^\circ,10^\circ]$ ; seule la contrainte inverse fixe la tolérance. Les lectures numériques sont les derniers points de grille sous la borne analytique (écart $<0{,}05^\circ$). L'absorption élargit l'intervalle ($1{,}81^\circ\to2{,}03^\circ$) parce que $\Tr$ est multipliée par $\eta$, mais elle réduit $\Ta$ du même facteur : le gain de tolérance se paie en pertes.
+
+\subsection{Cartes dans le plan $(B,L)$}\label{sec:rescartes}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.95\textwidth]{fig_cartes_BL.pdf}
+\caption{(a) $\Ta$ et (b) $\log_{10}\Tr$ sur la grille $(B,L)$, polariseurs idéaux. Contour rouge : configurations satisfaisant \eqnum{eq:obj}. Tirets bleus : $L_{45}(B)=\pi/(4VB)$.}\label{fig:cartes}
+\end{figure}
+Les configurations admissibles ($3\,539$ points sur $105\,161$) forment une bande centrée sur l'hyperbole $BL=\pi/(4V)$. Sa demi-largeur relative vaut $\delta_{\max}/(\pi/4)\simeq4\,\%$, soit $\pm0{,}31$\,mm à $1$\,T. La contrainte $\Ta\geq0{,}75$ est satisfaite partout dans la bande ($\eta\geq0{,}861$) ; elle ne deviendrait active que pour $L>57{,}5$\,mm. Le plus faible champ admissible est atteint en $L=30$\,mm avec $\delta=-\delta_{\max}$ :
+\begin{equation}
+B_{\min}=\frac{\pi/4-\delta_{\max}(\eta=e^{-0{,}15})}{V\,L_{\max}}=0{,}250\ \mathrm T\qquad(\text{grille : }0{,}255\ \mathrm T).
+\end{equation}
+Comme $VB_{\max}L_{\max}=3$\,rad $<5\pi/4$, il n'existe pas de seconde bande ($\theta_F=225^\circ$) dans le domaine.
+
+\subsection{Polariseurs idéaux et à extinction finie}\label{sec:resext}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.5\textwidth]{fig_extinction_finie.pdf}
+\caption{$\Tr(\delta)$ pour $r=0$ (gris) et $r=10^{-4}$ (noir), $\eta=1$ et $0{,}8$. Le plancher $\Tr=\eta r$ remplace le zéro de transmission.}\label{fig:ext}
+\end{figure}
+Avec $r=10^{-4}$, la transmission inverse ne descend plus sous $\eta r$ : $I\leq40$\,dB et $A_{\mathrm{inv}}\leq40-10\log_{10}\eta$ ($40{,}0$\,dB pour $\eta=1$, $41{,}0$\,dB pour $\eta=0{,}8$). Le plancher consomme $10\,\%$ du budget $10^{-3}$ et réduit la tolérance de $5\,\%$ (Tab.~\ref{tab:interv}). La carte $(B,L)$ conserve sa forme, la bande étant rétrécie dans le même rapport.
+
+\subsection{Compromis rotation, pertes et tolérance}\label{sec:rescomp}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.92\textwidth]{fig_compromis.pdf}
+\caption{Configuration à $45^\circ$ ($L=L_{45}(B)$, $r=10^{-4}$) : (a) pertes directes, (b) tolérance $\delta_{\max}$ \eqnum{eq:tol}.}\label{fig:comp}
+\end{figure}
+Quand $B$ passe de $0{,}262$ à $1$\,T, les pertes directes chutent de $0{,}65$ à $0{,}17$\,dB, tandis que la tolérance ne passe que de $1{,}87^\circ$ à $1{,}76^\circ$ ($-6\,\%$). Le champ le plus fort est donc préférable : il divise les pertes par $3{,}8$ et ne coûte presque rien en tolérance.
+
+\subsection{Défauts de réglage}\label{sec:resdef}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.92\textwidth]{fig_defauts.pdf}
+\caption{Configuration retenue ($B=1$\,T, $L=7{,}85$\,mm, $r=10^{-4}$) : (a) erreur de champ, (b) erreur d'orientation de $P_2$ (entrée inverse alignée sur son axe réel). Pointillés : objectifs.}\label{fig:def}
+\end{figure}
+
+\begin{table}[htbp]\centering\small
+\caption{Configuration retenue aux bornes des défauts ($\eta=0{,}9615$, $r=10^{-4}$).}\label{tab:def}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Cas & $\Ta$ & Pertes (dB) & $\Tr$ & $A_{\mathrm{inv}}$ (dB) & Objectifs\\
+\midrule
+Nominal & $0{,}9615$ & $0{,}17$ & $9{,}6\times10^{-5}$ & $40{,}2$ & tenus\\
+Champ $\pm2\,\%$ & $0{,}9613$ & $0{,}17$ & $3{,}3\times10^{-4}$ & $34{,}8$ & tenus\\
+$P_2$ à $45^\circ\pm1^\circ$ & $0{,}9612$ & $0{,}17$ & $3{,}9\times10^{-4}$ & $34{,}1$ & tenus\\
+Champ $+2\,\%$ et $P_2$ $+1^\circ$ & $0{,}9615$ & $0{,}17$ & $1{,}15\times10^{-3}$ & $29{,}4$ & non tenus\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.5\textwidth]{fig_defauts_cumules.pdf}
+\caption{$\log_{10}\Tr$ en fonction des deux défauts cumulés (configuration retenue). Rouge : $\Tr=10^{-3}$, soit $|\frac\pi4\Delta B/B+\varepsilon|=\delta_{\max}$. Rectangle bleu : défauts de la fiche ($\pm2\,\%$, $\pm1^\circ$).}\label{fig:cum}
+\end{figure}
+Chaque défaut, pris seul, laisse une marge d'un facteur $2{,}6$ à $3$ sur $\Tr$ ; les pertes directes ne bougent pas ($\cos^2$ du second ordre). Leur cumul de même signe donne $\delta+\varepsilon=1{,}9^\circ>\delta_{\max}=1{,}76^\circ$ et dépasse l'objectif : dans le rectangle des défauts de la fiche, $99\,\%$ des combinaisons tiennent l'objectif, seuls deux coins opposés le perdent (Fig.~\ref{fig:cum}). D'après \eqnum{eq:eps}, il suffit de tourner $P_2$ au minimum de transmission inverse : pour un champ trop fort de $2\,\%$ ($\delta=0{,}9^\circ$), $\varepsilon=-0{,}9^\circ$ ramène $\Tr$ à $\eta r=9{,}6\times10^{-5}$, avec $\Ta=\eta\cos^2(1{,}8^\circ)=0{,}9606$.
+
+\subsection{Fiche finale}\label{sec:fiche}
+\begin{table}[htbp]\centering\small
+\caption{Fiche de conception.}\label{tab:fiche}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Champ, longueur & $B=1{,}00$\,T, $L=7{,}85$\,mm ($\theta_F=45^\circ$)\\
+Transmission du milieu & $\eta=0{,}9615$\\
+Transmission directe & $\Ta=0{,}9615$ (pertes $0{,}17$\,dB)\\
+Transmission inverse & $\Tr=9{,}6\times10^{-5}$ ($A_{\mathrm{inv}}=40{,}2$\,dB, $I=40{,}0$\,dB)\\
+Tolérance sur la rotation & $|\delta|\leq1{,}76^\circ$, soit $|\Delta B/B|$ ou $|\Delta L/L|\leq3{,}9\,\%$ (défaut seul)\\
+Tolérance sur $P_2$ & $|\varepsilon|\leq1{,}76^\circ$ (défaut seul) ; en général $|\delta+\varepsilon|\leq1{,}76^\circ$\\
+Réglage recommandé & orienter $P_2$ au minimum de $\Tr$ après montage\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Discussion et limites}\label{sec:disc}
+\begin{itemize}\itemsep0pt
+\item \textbf{Réflexions.} Une face non traitée d'indice $n=2$ réfléchit $\big(\frac{n-1}{n+1}\big)^2=11\,\%$ vers la source sans traverser $P_1$ : un traitement antireflet et une légère inclinaison des faces sont indispensables pour que $\Tr$ ait un sens.
+\item \textbf{Monochromaticité.} $V(\omega)$ et $\aabs(\omega)$ fixent la bande utile : pour le TGG, $\partial\theta/\partial\lambda=-0{,}091^\circ$/nm, soit $\pm10{,}6$\,nm pour $35$\,dB (Annexe~\ref{ann:materiau}).
+\item \textbf{Température.} Un matériau paramagnétique suit $V\propto1/T$ ($-0{,}34\,\%$/K) et l'aimant NdFeB perd $0{,}12\,\%$/K : $\pm4{,}6$\,K suffisent à consommer la tolérance (Annexe~\ref{ann:materiau}).
+\item \textbf{Champ non uniforme.} Seule l'intégrale $\int B_z\,\dd z$ compte sur l'axe ; elle est nulle sur tout l'axe d'un aimant, et le champ varie radialement (Annexe~\ref{ann:aimant}).
+\item \textbf{Biréfringence linéaire résiduelle.} Elle ajoute une fuite $\langle\Gamma^2\rangle/\pi^2$, d'origine mécanique ou thermique (§\ref{sec:biref}, Annexe~\ref{ann:therm}).
+\item \textbf{Ce que le modèle ne prédit pas.} Les deux défauts étudiés sont traités indépendamment ; leur cumul défavorable est hors objectif (Tab.~\ref{tab:def}). Les paramètres $V$ et $\aabs$ sont pédagogiques : les chiffres de la fiche sont des ordres de grandeur, non une caractérisation de matériau.
+\end{itemize}
+
+%======================================================================
+\section{Conclusion}\label{sec:concl}
+Le compromis est quantifié. La rotation doit rester à $\pm1{,}76^\circ$ de $45^\circ$ ($\pm3{,}9\,\%$ sur $BL$) avec des polariseurs à $r=10^{-4}$ ; cette tolérance ne dépend presque pas du champ ($1{,}76$ à $1{,}87^\circ$), tandis que les pertes en dépendent fortement ($0{,}17$ à $0{,}65$\,dB). Le meilleur choix est donc le champ maximal : $B=1$\,T, $L=7{,}85$\,mm, $\Ta=0{,}961$, $\Tr=9{,}6\times10^{-5}$. L'extinction finie plafonne le contraste à $40$\,dB. Les erreurs de $\pm2\,\%$ sur le champ et de $\pm1^\circ$ sur $P_2$ sont tolérées séparément, pas cumulées ; l'alignement de $P_2$ sur le minimum de transmission inverse les compense.
+
+%======================================================================
+\appendix
+\clearpage
+\section*{Annexes : prolongement facultatif à un isolateur réel}
+Les annexes appliquent le modèle à un isolateur réel à 1064\,nm (cristal de TGG, aimant NdFeB, $50$\,W) : leurs paramètres sont des données de matériaux sourcées, distinctes des valeurs pédagogiques du corps du rapport. Les simulations par éléments finis ont été réalisées avec FEMM~4.2 (scripts \texttt{aimant\_3anneaux.lua} et \texttt{thermique\_tgg.lua}).
+
+\begin{table}[htbp]\centering\small
+\caption{Spécifications de l'isolateur.}\label{tab:cdc}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Grandeur & Symbole & Valeur\\
+\midrule
+Longueur d'onde & $\lambda$ & $1064$\,nm, $\pm10$\,nm\\
+Rotation & $\theta$ & $45^\circ\pm1^\circ$\\
+Isolation & $I$ & $\geq35$\,dB (cible $40$\,dB)\\
+Pertes d'insertion & $IL$ & $\leq0{,}5$\,dB\\
+Ouverture & $D$ & $5$\,mm\\
+Puissance & $P_0$ & $\leq50$\,W (continu)\\
+Température ambiante & $T$ & $20$ à $30\,^\circ$C\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Matériau réel et bande de fonctionnement}\label{ann:materiau}
+
+
+Avec $L=\pi/(4VB)$, les trois effets proportionnels à $L$ donnent les facteurs de mérite (données : Tab.~\ref{tab:mat}) :
+\begin{equation}\label{eq:fom}
+\alpha_0L=\frac{\pi\alpha_0}{4VB}\ \Rightarrow\ \frac{V}{\alpha_0},\qquad
+F=\frac{8\kappa VBr_0^2}{\alpha_0P_0\,\dd n/\dd T}\ \Rightarrow\ \frac{\kappa V}{\alpha_0\,\dd n/\dd T},\qquad
+\gamma\propto\Big(\frac{\alpha_0|Q|P_0}{\kappa VB\lambda}\Big)^2\ \Rightarrow\ \frac{\kappa V}{\alpha_0|Q|}.
+\end{equation}
+
+\begin{table}[htbp]\centering\small
+\caption{Matériaux à 1064\,nm \cite{ng,andrews,coherent}. Valeurs du verre au terbium indicatives.}\label{tab:mat}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Matériau & $|V|$ ($\mathrm{rad\,T^{-1}\,m^{-1}}$) & $\alpha_0$ (cm$^{-1}$) & $\kappa$ (W\,m$^{-1}$\,K$^{-1}$) & $\dd n/\dd T$ (K$^{-1}$) & $V/\alpha_0$ (rad\,T$^{-1}$)\\
+\midrule
+TGG, Tb$_3$Ga$_5$O$_{12}$ & $39$ à $40$ & $1{,}6\times10^{-3}$ & $7{,}4$ & $17{,}9\times10^{-6}$ & $250$\\
+KTF, KTb$_3$F$_{10}$ & $36$ & $2\times10^{-4}$ & $1{,}67$ & $1\times10^{-6}$ & $1800$\\
+TSAG (céramique) & $48$ & & & & \\
+Verre au terbium & $21$ & $2$ à $3\times10^{-3}$ & $0{,}8$ & & $80$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{equation}
+\frac{(\kappa V/\alpha_0\,\dd n/\dd T)_{\mathrm{KTF}}}{(\kappa V/\alpha_0\,\dd n/\dd T)_{\mathrm{TGG}}}=\frac{3{,}0\times10^{9}}{1{,}0\times10^{8}}\simeq29 .
+\end{equation}
+Coupe [111] : biréfringence de contrainte isotrope dans le plan transverse ($\xi=2p_{44}/(p_{11}-p_{12})\simeq2{,}25$ pour le TGG).
+
+Grenat Bi:YIG (ferrimagnétique, rotation saturée, $H_s\leq350$\,Oe) \cite{coherent} :
+\begin{gather}
+\theta=\theta_F^{\mathrm{sat}}\,t\,\frac{M_z}{M_s},\qquad \theta_F^{\mathrm{sat}}=96^\circ/\mathrm{mm}\ \Rightarrow\ t_{45^\circ}=470\ \mu\mathrm m,\\
+|g|=\frac{n\lambda}{\pi}\,\frac{\theta}{t}=\frac{2{,}36\times1{,}55\times10^{-6}}{\pi}\times1{,}68\times10^{3}\ \mathrm{m^{-1}}=2{,}0\times10^{-3}.
+\end{gather}
+
+
+\subsection{Tolérances en température et en longueur d'onde}
+
+Longueur retenue : $L=13{,}2$\,mm (annexe~\ref{ann:aimant}).
+
+
+
+\begin{equation}
+\delta=\frac\pi4\Big[\frac1V\frac{\partial V}{\partial\lambda}\Delta\lambda+\Big(\frac1V\frac{\partial V}{\partial T}+\frac1{B_r}\frac{\dd B_r}{\dd T}\Big)\Delta T+\frac{\Delta L}{L}+\frac{\Delta\!\int\!B\,\dd z}{\int\!B\,\dd z}\Big].
+\end{equation}
+Aimant NdFeB, $B_r^{-1}\dd B_r/\dd T\simeq-1{,}2\times10^{-3}$\,K$^{-1}$ (SmCo : $-3{,}5\times10^{-4}$\,K$^{-1}$) :
+\begin{equation}
+\frac{\partial\theta}{\partial T}=-45^\circ\Big(\frac1{293}+0{,}0012\Big)=-0{,}208\ ^\circ/\mathrm K\quad(\text{NdFeB}),\qquad -0{,}169\ ^\circ/\mathrm K\quad(\text{SmCo}).
+\end{equation}
+Erreur admissible, d'après \eqnum{eq:I} (Tab.~\ref{tab:tol}, Fig.~\ref{fig:tol}) :
+\begin{equation}
+\sin^2\delta_{\max}=10^{-3{,}5}-\frac1{ER}\quad\Longrightarrow\quad \delta_{\max}=1{,}02^\circ\ (ER=\infty),\quad0{,}97^\circ\ (45\ \mathrm{dB}),\quad0{,}84^\circ\ (40\ \mathrm{dB}).
+\end{equation}
+
+\begin{table}[htbp]\centering\small
+\caption{Domaines admissibles pour $I\geq35$\,dB.}\label{tab:tol}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Paramètre & Sensibilité & $ER=\infty$ & $ER=45$\,dB & $ER=40$\,dB\\
+\midrule
+$T$ (cristal seul) & $-0{,}154^\circ$/K & $\pm6{,}6$\,K & $\pm6{,}3$\,K & $\pm5{,}5$\,K\\
+$T$ (cristal et NdFeB) & $-0{,}208^\circ$/K & $\pm4{,}9$\,K & $\pm4{,}6$\,K & $\pm4{,}1$\,K\\
+$\lambda$ & $-0{,}091^\circ$/nm & $\pm11{,}2$\,nm & $\pm10{,}6$\,nm & $\pm9{,}3$\,nm\\
+$L$ ou $\int B\,\dd z$ & $0{,}45^\circ$ par \% & $\pm2{,}3\,\%$ & $\pm2{,}1\,\%$ & $\pm1{,}9\,\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.9\textwidth]{fig3_tolerances.pdf}
+\caption{Isolation \eqnum{eq:I} en fonction de $\Delta T$ (a) et de $\Delta\lambda$ (b). Zone grise : $I\geq35$\,dB pour $ER=40$\,dB.}\label{fig:tol}
+\end{figure}
+
+Faisceau incliné d'un angle $\alpha$ dans un champ uniforme :
+\begin{equation}
+\theta=V\,B\cos\alpha\cdot\frac{L}{\cos\alpha}=VBL\qquad(\text{invariant au premier ordre}).
+\end{equation}
+
+\subsubsection{Pertes d'insertion}
+6 faces traitées ($R\leq0{,}2\,\%$), $\alpha_0\simeq1{,}5\times10^{-3}$\,cm$^{-1}$, deux polariseurs à $98\,\%$ :
+\begin{equation}
+T_\rightarrow=(1-R)^6\,e^{-\alpha_0L}\,T_{\mathrm{pol}}^2=0{,}988\times0{,}998\times0{,}960=0{,}946,\qquad IL=0{,}24\ \mathrm{dB}.
+\end{equation}
+Face non traitée : $R=\big(\frac{n-1}{n+1}\big)^2=10{,}4\,\%$.
+
+\subsubsection{Source large bande}
+\begin{equation}
+\bar T_\leftarrow=\int S(\lambda)\sin^2\!\Big[\frac{\partial\theta}{\partial\lambda}(\lambda-\lambda_c)\Big]\dd\lambda\simeq\Big(\frac{\partial\theta}{\partial\lambda}\Big)^2\sigma_\lambda^2 ;\qquad
+\sigma_\lambda=5\ \mathrm{nm}:\ \bar T_\leftarrow=6{,}3\times10^{-5}\ (42\ \mathrm{dB}).
+\end{equation}
+
+
+\section{Aimant permanent et validation par éléments finis}\label{ann:aimant}
+
+
+\subsection{Intégrale de champ sur l'axe}
+\begin{prop}
+Si l'axe ne traverse que l'alésage (air), $\displaystyle\int_{-\infty}^{+\infty}B_z(0,z)\,\dd z=0$.
+\end{prop}
+\begin{proof}
+Hors matière aimantée, $\mathbf B=-\mu_0\nabla\varphi_M$ et $\varphi_M\to0$ à l'infini : $\int B_z\,\dd z=-\mu_0[\varphi_M]_{-\infty}^{+\infty}=0$.
+\end{proof}
+Le cristal doit donc rester dans la région $B_z>0$.
+
+\subsection{Modèle des charges magnétiques}
+$\mu_0M=B_r=1{,}3$\,T, $\sigma_M=\mathbf M\cdot\hat{\mathbf n}$, $\rho_M=-\nabla\cdot\mathbf M$ ($\rho_M=\mp M/r$ pour $\mathbf M=\pm M\hat{\mathbf r}$). Champs sur l'axe d'une couronne ($R_i,R_o$, cote $d$) et d'une coque cylindrique (rayon $a$, de $z_1$ à $z_2$) :
+\begin{align}
+H_z^{\mathrm{cour}}&=\frac\sigma2\Big[\frac{d}{\sqrt{d^2+R_i^2}}-\frac{d}{\sqrt{d^2+R_o^2}}\Big],\\
+H_z^{\mathrm{coque}}&=\frac{\sigma a}2\Big[\frac1{\sqrt{(z-z_2)^2+a^2}}-\frac1{\sqrt{(z-z_1)^2+a^2}}\Big].
+\end{align}
+Anneau radial : coques $r\in[R_i,R_o]$ avec $\sigma a\to\mp M\,\dd r$ (vérifié par intégration directe de dipôles, écart $<10^{-14}$).
+
+\subsection{Anneau à aimantation axiale}
+$R_i=3$\,mm, $R_o=15$\,mm, $h=30$\,mm :
+\begin{equation}
+B_z(0)=B_r\Big[\frac{h/2}{\sqrt{h^2/4+R_i^2}}-\frac{h/2}{\sqrt{h^2/4+R_o^2}}\Big]=1{,}3\,(0{,}981-0{,}707)=0{,}356\ \mathrm T.
+\end{equation}
+Lobe positif $|z|\leq15{,}3$\,mm : $\int B_z\,\dd z=1{,}12\times10^{-2}$\,T\,m, soit $\theta=25{,}7^\circ<45^\circ$.
+
+\subsection{Structure à trois anneaux}
+Anneau central axial ($-\hat{\mathbf z}$), anneaux latéraux radiaux (vers l'axe en amont, vers l'extérieur en aval) \cite{trenec} ; Tab.~\ref{tab:aimant} et Fig.~\ref{fig:bz}a.
+
+\begin{table}[htbp]\centering\small
+\caption{Aimants ($B_r=1{,}3$\,T, $R_i=3$\,mm).}\label{tab:aimant}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Configuration & $R_o$ (mm) & Longueurs (mm) & Masse (g) & $B_z(0)$ (T) & $\int_{B_z>0}B_z\,\dd z$ (T\,m) & $L_{45^\circ}$ (mm)\\
+\midrule
+Anneau axial & $15$ & $30$ & $150$ & $0{,}36$ & $0{,}0112$ & \\
+Trois anneaux (retenu) & $20$ & $16+16+16$ & $442$ & $1{,}50$ & $0{,}0332$ & $12{,}5$\\
+Trois anneaux, large & $25$ & $20+20+20$ & $871$ & $1{,}53$ & $0{,}0436$ & $12{,}3$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.95\textwidth]{fig4_bz.pdf}
+\caption{$B_z(z)$. (a) Modèle des charges : trois anneaux et anneau axial seul. (b) Validation : modèle des charges, FEMM ($\mu_r=1$ et $1{,}05$) sur l'axe, FEMM ($\mu_r=1{,}05$) à $r=2{,}5$\,mm. Zone grise : cristal.}\label{fig:bz}
+\end{figure}
+
+\subsection{Homogénéité transverse}
+$\nabla^2\varphi_M=0$ dans l'alésage :
+\begin{equation}
+B_z(r,z)\simeq B_0(z)-\frac{r^2}4B_0''(z)\quad\Longrightarrow\quad
+\delta\theta(r)=-\frac{Vr^2}{4}\Big[B_0'\Big]_{-L/2}^{L/2}=-\frac{Vr^2}{2}\,B_0'(L/2).
+\end{equation}
+$B_0'(L/2)=-31$\,T/m : $\delta\theta(1{,}5\,\mathrm{mm})=0{,}08^\circ$, $\delta\theta(2{,}5\,\mathrm{mm})=0{,}22^\circ$. Segmentation en $N$ secteurs : $\bar M_r=M\,\frac{\sin(\pi/N)}{\pi/N}$ ($0{,}974$ pour $N=8$).
+
+
+\subsection{Validation numérique}
+Deux contrôles indépendants du modèle des charges (Fig.~\ref{fig:femmshots}, Tab.~\ref{tab:valid}) :
+\begin{itemize}\itemsep0pt
+\item éléments finis, FEMM~4.2, magnétostatique axisymétrique : NdFeB $B_r=1{,}3$\,T, $\mu_r=1{,}05$ ($H_c=B_r/\mu_0\mu_r=985$\,kA/m) puis $\mu_r=1$ ($H_c=B_r/\mu_0=1\,034{,}5$\,kA/m) ; frontière ouverte (7 couches, $R=150$\,mm) ; $9\,872$ n\oe uds, $19\,231$ éléments ;
+\item intégration 3D (magpylib) des anneaux radiaux découpés en $N$ secteurs aimantés selon leur bissectrice, $\mu_r=1$.
+\end{itemize}
+
+\begin{figure}[htbp]\centering
+\begin{minipage}[b]{0.37\textwidth}\centering\includegraphics[width=\textwidth]{femm_geom.png}\\[-1pt]\small(a)\end{minipage}\hspace{0.04\textwidth}
+\begin{minipage}[b]{0.355\textwidth}\centering\includegraphics[width=\textwidth]{femm_sol.png}\\[-1pt]\small(b)\end{minipage}\\[6pt]
+\includegraphics[width=0.78\textwidth]{femm_console.png}\\[-1pt]\small(c)
+\caption{Simulation FEMM. (a) Modèle axisymétrique : trois anneaux NdFeB (flèches : aimantation), air, frontière ouverte à 7 couches (u1 à u7). (b) Lignes de flux, $\mu_r=1$. (c) Console Lua : $\mu_r=1{,}05$ (deux premières lignes) et $\mu_r=1$.}\label{fig:femmshots}
+\end{figure}
+
+\begin{table}[htbp]\centering\small
+\caption{Champ du design retenu ($R_i=3$\,mm, $R_o=20$\,mm, $3\times16$\,mm).}\label{tab:valid}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Méthode & $B_z(0)$ (T) & $\int_{B_z>0}B_z\,\dd z$ (T\,m) & $L_{45^\circ}$ (mm) & $\bar B$ sur $L$ (T)\\
+\midrule
+Charges magnétiques, $\mu_r=1$ & $1{,}496$ & $0{,}0332$ & $12{,}5$ & $1{,}57$\\
+FEMM, $\mu_r=1$ & $1{,}498$ & $0{,}0334$ & $12{,}5$ & $1{,}57$\\
+FEMM, $\mu_r=1{,}05$ & $1{,}433$ & $0{,}0321$ & $13{,}0$ & $1{,}51$\\
+magpylib, $N=64$ & $1{,}495$ & & $12{,}55$ & $1{,}56$\\
+magpylib, $N=16$ & $1{,}491$ & & $12{,}65$ & $1{,}55$\\
+magpylib, $N=8$ & $1{,}476$ & & $12{,}75$ & $1{,}54$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+Écarts relatifs à la référence analytique (Fig.~\ref{fig:bz}b) :
+\begin{gather}
+\frac{\Delta B_z(0)}{B_z(0)}\Big|_{\mathrm{FEMM},\,\mu_r=1}=+0{,}14\,\%,\qquad
+\frac{\Delta L}{L}\Big|_{\mathrm{FEMM},\,\mu_r=1}=-0{,}2\,\%,\\
+\frac{\Delta B_z(0)}{B_z(0)}\Big|_{\mathrm{FEMM}}=-4{,}2\,\%,\qquad
+\frac{\Delta L}{L}\Big|_{\mathrm{FEMM}}=+4{,}0\,\%,\qquad
+\frac{\Delta L}{L}\Big|_{N=8}=+1{,}6\,\%,\\
+\frac{B_z(5{,}5)-B_z(-5{,}5)}{B_z}\Big|_{\mathrm{FEMM}}=1{,}1\,\%.
+\end{gather}
+Le dernier terme, nul par symétrie, mesure le bruit de maillage (éléments du premier ordre, $\mathbf B$ constant par élément). À $\mu_r=1$, FEMM retrouve le modèle des charges à $0{,}14\,\%$ près : le modèle analytique est validé, et l'écart de $4{,}2\,\%$ est entièrement dû à la perméabilité de recul. Dans l'aimant, le champ démagnétisant $\mathbf H$ est opposé à l'aimantation :
+\begin{equation}
+\mathbf M=\mathbf M_r+(\mu_r-1)\,\mathbf H,\quad \mathbf H\cdot\mathbf M_r<0\ \Longrightarrow\ |\mathbf M|<M_r,\qquad
+\frac{B_z(0)|_{\mu_r=1{,}05}}{B_z(0)|_{\mu_r=1}}=\frac{1{,}433}{1{,}498}=0{,}956 .
+\end{equation} magpylib à $N=64$ retrouve le modèle des charges à $0{,}1\,\%$ près.
+
+Longueur attendue, effets cumulés :
+\begin{equation}
+L\simeq L_{\mathrm{FEMM}}\,\frac{L_{N=8}}{L_{N=64}}=13{,}0\times\frac{12{,}75}{12{,}55}=13{,}2\ \mathrm{mm},\qquad
+\frac{\gamma(13{,}2)}{\gamma(12{,}5)}=\Big(\frac{13{,}2}{12{,}5}\Big)^2=1{,}12 .
+\end{equation}
+Les annexes~\ref{ann:materiau}, \ref{ann:therm} et \ref{ann:synth} utilisent $L=13{,}2$\,mm. Le cristal est taillé à $14$\,mm, puis $\theta=45^\circ$ est réglé par translation dans l'alésage ($0{,}0321$\,T\,m disponibles contre $0{,}0196$\,T\,m requis).
+
+Homogénéité transverse (FEMM, cristal de $13$\,mm) :
+\begin{equation}
+\delta\theta(2{,}5\ \mathrm{mm})=V\int_{-L/2}^{L/2}\big[B_z(2{,}5,z)-B_z(0,z)\big]\dd z=+0{,}59^\circ\qquad(\text{développement paraxial : }0{,}22^\circ).
+\end{equation}
+À $r/R_i=0{,}83$, les pics de champ près des arêtes des anneaux ($1{,}80$\,T à $z=\pm7{,}5$\,mm) dépassent le développement à l'ordre $r^2$. Le terme $\delta\theta\propto r^2$ étant un minorant de la croissance, $\delta\theta(1{,}5\ \mathrm{mm})\leq0{,}59\times(1{,}5/2{,}5)^2=0{,}21^\circ$ dans le faisceau ($w=1{,}5$\,mm), sous $\delta_{\max}=0{,}97^\circ$ ($ER=45$\,dB). Après réglage de la rotation moyenne, seule la dispersion compte : avec $\delta\theta=kr^2$, $k=\delta\theta(2{,}5\ \mathrm{mm})/(2{,}5\ \mathrm{mm})^2$, $\langle r^2\rangle=r_0^2$ et $\langle r^4\rangle=2r_0^4$,
+\begin{equation}
+\mathrm{Var}(\delta\theta)=k^2\big(\langle r^4\rangle-\langle r^2\rangle^2\big)=k^2r_0^4\leq3{,}4\times10^{-6}\qquad(\text{Tab.~\ref{tab:budget}}).
+\end{equation}
+
+
+\section{Effets thermiques et validation par éléments finis}\label{ann:therm}
+
+Hypothèses : $\kappa=5$\,W\,m$^{-1}$\,K$^{-1}$ (valeur prudente ; fiche : $7{,}4$), $\alpha_0=0{,}15$\,m$^{-1}$ (fiche : $0{,}16$), $|Q|\simeq1{,}7\times10^{-6}$\,K$^{-1}$ \cite{khazintech}, $L=13{,}2$\,mm, faisceau gaussien $I=\frac{P_0}{\pi r_0^2}e^{-r^2/r_0^2}$, $r_0=w/\sqrt2=1{,}06$\,mm.
+
+\subsection{Champ de température}
+\begin{equation}
+-2\pi r\kappa\frac{\dd T}{\dd r}=\alpha_0P_0\big(1-e^{-u}\big),\quad u=\frac{r^2}{r_0^2}
+\quad\Longrightarrow\quad
+\frac{\dd T}{\dd r}=-\frac{\alpha_0P_0}{2\pi\kappa}\,\frac{1-e^{-u}}{r}.
+\end{equation}
+Avec $\bar T(r)=\frac2{r^2}\int_0^rT\,r'\dd r'$ et une intégration par parties :
+\begin{equation}\label{eq:f}
+\bar T(r)-T(r)=-\frac1{r^2}\int_0^rr'^2\,T'(r')\,\dd r'=\frac{\alpha_0P_0}{4\pi\kappa}\,f(u),\qquad f(u)=1-\frac{1-e^{-u}}{u}.
+\end{equation}
+
+\subsection{Validation par éléments finis}
+FEMM~4.2, conduction axisymétrique : cristal $\varnothing\,5\times13{,}2$\,mm, source gaussienne discrétisée en 25 couronnes ($q_v$ moyen exact sur chaque couronne), faces isolées, surface du cristal ou de l'interface à $T_m=305{,}15$\,K. Grandeurs comparées :
+\begin{gather}
+T(0)-T(R_c)=\frac{\alpha_0P_0}{2\pi\kappa}\int_0^{R_c}\frac{1-e^{-r^2/r_0^2}}{r}\,\dd r=\frac{\alpha_0P_0}{4\pi\kappa}\big[E_1(u_c)+\ln u_c+\gamma_E\big],\qquad u_c=\frac{R_c^2}{r_0^2}=5{,}56,\\
+\bar T_f=\frac{\int_0^{R_c}T\,e^{-r^2/r_0^2}\,r\,\dd r}{\int_0^{R_c}e^{-r^2/r_0^2}\,r\,\dd r},\qquad
+\Delta T_{\mathrm{int}}=\frac{\alpha_0P_0}{2\pi k_{\mathrm{int}}}\ln\Big(1+\frac{e}{R_c}\Big),\qquad
+R_{\mathrm{th}}=\frac{\bar T_f-T_m}{\alpha_0LP_0}.
+\end{gather}
+
+\begin{table}[htbp]\centering\small
+\caption{Champ de température à $50$\,W : FEMM et analytique ($\kappa=5$\,W\,m$^{-1}$\,K$^{-1}$, $\alpha_0LP_0=0{,}099$\,W).}\label{tab:therm}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+& \multicolumn{2}{c}{$T(0)-T(R_c)$ (K)} & \multicolumn{2}{c}{$\bar T_f-T_m$ (K)} & $\max|\Delta T|$ & $R_{\mathrm{th}}$ & $\delta$\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Montage & FEMM & analytique & FEMM & analytique & (mK) & (K/W) & ($^\circ$)\\
+\midrule
+Contact parfait & $0{,}2748$ & $0{,}2737$ & $0{,}1916$ & $0{,}1917$ & $0{,}9$ & $1{,}9$ & $0{,}03$\\
+Indium, $50\ \mu$m, $k=82$ & $0{,}2735$ & $0{,}2737$ & $0{,}1916$ & $0{,}1920$ & $0{,}6$ & $1{,}9$ & $0{,}03$\\
+Air, $20\ \mu$m, $k=0{,}026$ & $0{,}2738$ & $0{,}2737$ & $0{,}5559$ & $0{,}5576$ & $1{,}7$ & $5{,}6$ & $0{,}09$\\
+\bottomrule
+\multicolumn{8}{@{}l}{\footnotesize $\max|\Delta T|$ : écart maximal entre profils FEMM et analytique sur $0\leq r\leq R_c+e$.}
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\begin{minipage}[b]{0.36\textwidth}\centering\includegraphics[width=\textwidth]{femm_thermique.png}\\[-1pt]\small(a)\end{minipage}\hspace{0.03\textwidth}
+\begin{minipage}[b]{0.52\textwidth}\centering\includegraphics[width=\textwidth]{fig8_therm_profil.pdf}\\[-1pt]\small(b)\end{minipage}
+\caption{(a) Température calculée par FEMM, montage à l'indium, $50$\,W : $r$ de $0$ (à gauche) à $R_c+e$, $z$ de $0$ à $L$ ; isothermes parallèles à l'axe, flux purement radial. (b) Profils $T(r)-T_m$ à mi-longueur : FEMM (symboles) et solution analytique (traits) ; saut de $0{,}37$\,K dans la lame d'air.}\label{fig:femmtherm}
+\end{figure}
+
+Écarts FEMM/analytique $\leq0{,}4\,\%$ sur $T(0)$ et $\bar T_f$, et $\leq1{,}7$\,mK sur tout le profil ; les isothermes axiales (Fig.~\ref{fig:femmtherm}) confirment l'hypothèse de flux radial de \eqnum{eq:f}. L'interface d'air ajoute $0{,}37$\,K et triple $R_{\mathrm{th}}$ ; une feuille d'indium la rend négligeable.
+
+\subsection{Lentille thermique}
+Près de l'axe, $T(0)-T(r)\simeq\frac{\alpha_0P_0}{4\pi\kappa}\frac{r^2}{r_0^2}$ et $\Delta\mathrm{OPL}=L\,\frac{\dd n}{\dd T}\,\Delta T$ :
+\begin{equation}
+\frac1F=\frac{(\dd n/\dd T)\,\alpha_0LP_0}{2\pi\kappa r_0^2}\qquad\Longrightarrow\qquad F(50\ \mathrm W)=20\ \mathrm m,\quad F(500\ \mathrm W)=2{,}0\ \mathrm m.
+\end{equation}
+À 500\,W : compensation par un matériau à $\dd n/\dd T<0$ (DKDP) \cite{ligo}.
+
+\subsection{Dépolarisation}
+Axes propres radial et tangentiel ($\psi=\varphi$), retard local \cite{khaz99} :
+\begin{equation}
+\Gamma(r)=p\,f(u),\qquad p=\frac{L\,\alpha_0P_0\,Q}{\lambda\kappa}.
+\end{equation}
+\begin{prop}
+Pour un faisceau gaussien et $\theta=\pi/4$,
+\begin{equation}\label{eq:gamma}
+\gamma=\frac{\int T_\leftarrow I\,\dd A}{\int I\,\dd A}=A\,\frac{p^2}{\pi^2},\qquad A=1+\ln\frac{27}{64}=0{,}137 .
+\end{equation}
+\end{prop}
+\begin{proof}
+D'après \eqnum{eq:fuite}, la moyenne sur $\varphi$ de $(\Gamma^2/\pi^2)(1+\sin4\varphi)$ vaut $\Gamma^2/\pi^2$, et $\dd A\,I/\!\int I\,\dd A=e^{-u}\dd u$ :
+\begin{equation*}
+A=\int_0^\infty f(u)^2e^{-u}\dd u=\underbrace{\int_0^\infty e^{-u}\dd u}_{1}-2\underbrace{\int_0^\infty\frac{e^{-u}-e^{-2u}}{u}\dd u}_{\ln2}+\int_0^\infty\frac{e^{-u}-2e^{-2u}+e^{-3u}}{u^2}\dd u .
+\end{equation*}
+Le second terme est une intégrale de Frullani. Pour le troisième, une intégration par parties donne
+\begin{equation*}
+\int_0^\infty\frac{e^{-u}-2e^{-2u}+e^{-3u}}{u^2}\dd u=-\int_0^\infty\frac{e^{-u}-4e^{-2u}+3e^{-3u}}{u}\dd u=-(4\ln2-3\ln3),
+\end{equation*}
+d'où $A=1-2\ln2+3\ln3-4\ln2=1+\ln(27/64)$.
+\end{proof}
+Simulation de Jones exacte sur une grille $(r,\varphi)$ : $\gamma(p=0{,}1)=1{,}353\times10^{-4}$, contre $1{,}388\times10^{-4}$ pour \eqnum{eq:gamma}.
+
+Loi d'échelle, avec $L=\pi/(4VB)$ :
+\begin{equation}
+\gamma\propto\Big(\frac{\alpha_0|Q|P_0}{\kappa VB\lambda}\Big)^2,\qquad
+P_{35\,\mathrm{dB}}=\frac{\pi\sqrt{10^{-3{,}5}/A}\ \lambda\kappa}{L\alpha_0|Q|}=240\ \mathrm W,\qquad
+\frac{\gamma(L=19{,}6\ \mathrm{mm})}{\gamma(L=13{,}2\ \mathrm{mm})}=2{,}2 .
+\end{equation}
+Terme de Verdet thermique (négligeable) :
+\begin{equation}
+\delta(r)\simeq\frac\pi4\,\frac1V\frac{\dd V}{\dd T}\big[T(r)-\langle T\rangle\big]\sim0{,}785\times3{,}4\times10^{-3}\times0{,}12\ \mathrm K=3\times10^{-4}\ \mathrm{rad},\qquad \delta^2\sim10^{-7}.
+\end{equation}
+Échauffement moyen (Tab.~\ref{tab:therm}, cristal et interface seuls) : $R_{\mathrm{th}}=1{,}9$ à $5{,}6$\,K/W, soit $\delta=0{,}03^\circ$ à $0{,}09^\circ$ à 50\,W et $0{,}3^\circ$ à $0{,}9^\circ$ à 500\,W.
+
+\subsection{Schéma compensé}
+Deux rotateurs de $22{,}5^\circ$ séparés par un rotateur réciproque $\beta$ \cite{khaz04}. Au premier ordre en $\Gamma$, une tranche $\dd z$ couple l'état principal (angle $t(z)$) à l'état orthogonal :
+\begin{equation}
+a^{(1)}\propto\int_{\mathrm{MO}_1}\dd\Gamma\,\sin2[\varphi-t(z)]+\int_{\mathrm{MO}_2}\dd\Gamma\,\sin2[\varphi-t(z)]=0\quad\text{si}\quad t_2(z)=t_1(z)+\frac\pi2 .
+\end{equation}
+Au retour, $\beta\to-\beta$ (réciproque) et $+22{,}5^\circ\to+22{,}5^\circ$ (Faraday) :
+\begin{equation}
+t_2-t_1=\frac\pi8-\beta\equiv\frac\pi2\pmod\pi\quad\Longrightarrow\quad\beta=-67{,}5^\circ .
+\end{equation}
+\begin{equation}
+\beta=-67{,}5^\circ:\ \gamma_{\mathrm{comp}}=1{,}03\times10^{-5}\,p^4,\qquad \beta=+67{,}5^\circ:\ \gamma=0{,}57\,\gamma_{\mathrm{simple}}\quad(\text{simulation, Fig.~\ref{fig:therm}}).
+\end{equation}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.66\textwidth]{fig5_thermique.pdf}
+\caption{Isolation limitée par la dépolarisation thermique, $L=13{,}2$\,mm.}\label{fig:therm}
+\end{figure}
+
+
+\section{Variante fibrée à 1550\,nm}\label{ann:fibre}
+
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.85\textwidth]{fig6_fibre.pdf}
+\caption{Isolateur fibré indépendant de la polarisation : collimateurs GRIN, coins $W_1$ et $W_2$ en YVO$_4$, grenat Bi:YIG.}\label{fig:fibre}
+\end{figure}
+
+Fig.~\ref{fig:fibre}. Aller : le grenat aligne chaque polarisation de $W_1$ sur le même indice dans $W_2$ ; retour : il la tourne encore de $+45^\circ$ et échange les indices \cite{shira} :
+\begin{equation}
+\Delta\alpha_\rightarrow=(n_1-n_2)\varphi_w=0,\qquad
+\Delta\alpha_\leftarrow=\pm(n_e-n_o)\varphi_w=\pm0{,}204\times0{,}140=\pm28{,}5\ \mathrm{mrad}\quad(\varphi_w=8^\circ).
+\end{equation}
+Couplage retour dans la fibre ($w_f=5{,}2\ \mu$m, $f=2$\,mm) :
+\begin{equation}
+\eta_c=\exp\!\Big[-\Big(\frac{f\Delta\alpha}{w_f}\Big)^2\Big]=e^{-120},\qquad \eta_c\leq10^{-4}\iff\Delta\alpha\geq\sqrt{\ln10^4}\,\frac{w_f}f=7{,}9\ \mathrm{mrad}.
+\end{equation}
+Isolation et dispersion du grenat ($141^\circ$/mm à 1310\,nm, $96^\circ$/mm à 1550\,nm \cite{coherent}) :
+\begin{gather}
+I\simeq-10\log_{10}\big(\sin^2\delta+\eta_c+\epsilon_{\mathrm c}\big),\\
+\theta\propto\lambda^{-m},\quad m=\frac{\ln(141/96)}{\ln(1550/1310)}=2{,}29,\qquad
+\frac{\partial\theta}{\partial\lambda}=-\frac{m\cdot45^\circ}{1550\ \mathrm{nm}}=-0{,}066\ ^\circ/\mathrm{nm}.
+\end{gather}
+D'où $I\geq35$\,dB sur $\pm15{,}4$\,nm ($I=32{,}7$\,dB à $\pm20$\,nm) ; avec $\partial\theta/\partial T\simeq-0{,}047^\circ$/K \cite{patent}, sur $\pm22$\,K.
+
+
+\section{Synthèse du prolongement}\label{ann:synth}
+
+Design final : Tab.~\ref{tab:design} ; budget de fuite : Tab.~\ref{tab:budget}.
+
+\begin{table}[htbp]\centering\small
+\caption{Design final.}\label{tab:design}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Bloc & Choix & Valeurs\\
+\midrule
+Rotateur & TGG [111], $\varnothing\,5$\,mm, traité AR à 1064\,nm & taillé à $14$\,mm, $L_{45^\circ}=13{,}2$\,mm, $ER\geq45$\,dB\\
+Aimant & NdFeB, trois anneaux, nuance SH ou UH & $R_i=3$, $R_o=20$, $3\times16$\,mm ; $442$\,g ; $\bar B=1{,}49$\,T\\
+Polariseurs & Glan-laser, rejet vers absorbeur refroidi & $ER\geq45$\,dB\\
+Thermique & monture chauffée, feuille d'indium $50\ \mu$m & $32\pm0{,}5\,^\circ$C, $R_{\mathrm{th}}=1{,}9$\,K/W\\
+Réglage & translation du cristal & $|\delta|\leq0{,}3^\circ$\\
+Performances & à $50$\,W & $I=39{,}7$\,dB, $IL=0{,}24$\,dB, $P_{35\,\mathrm{dB}}\simeq240$\,W\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{table}[htbp]\centering\small
+\caption{Budget de fuite nominal ($L=13{,}2$\,mm, $50$\,W, monture régulée à $32\pm0{,}5\,^\circ$C, $1064$\,nm).}\label{tab:budget}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Terme & Expression & Fuite & Part\\
+\midrule
+Polariseurs & $1/ER$, $ER=45$\,dB & $3{,}2\times10^{-5}$ & $29\,\%$\\
+Biréfringence statique du cristal & $\Gamma^2/\pi^2$, $45$\,dB & $3{,}2\times10^{-5}$ & $29\,\%$\\
+Rotation résiduelle & $\sin^2(0{,}3^\circ)$ & $2{,}7\times10^{-5}$ & $25\,\%$\\
+Dépolarisation thermique & $A\,p^2/\pi^2$ & $1{,}4\times10^{-5}$ & $13\,\%$\\
+Inhomogénéité de $B_z$ & $\mathrm{Var}(\delta\theta)=k^2r_0^4$ & $\leq3{,}4\times10^{-6}$ & $3\,\%$\\
+\midrule
+Total & & $1{,}08\times10^{-4}$ & $I=39{,}7$\,dB\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Régulation thermique nécessaire :
+\begin{equation}
+|\delta|_{20\to30\,^\circ\mathrm C}=0{,}208\times5=1{,}04^\circ>\delta_{\max}(45\ \mathrm{dB})=0{,}97^\circ .
+\end{equation}
+Excursion spectrale, $\delta=0{,}3^\circ+0{,}091^\circ\,|\Delta\lambda|$/nm :
+\begin{equation}
+\Delta\lambda=\pm5\ \mathrm{nm}:\ I=35{,}9\ \mathrm{dB},\qquad \Delta\lambda=\pm9\ \mathrm{nm}:\ I=33{,}4\ \mathrm{dB},\qquad I\geq35\ \mathrm{dB}\iff|\Delta\lambda|\leq6\ \mathrm{nm}.
+\end{equation}
+Chaîne de conception :
+\begin{gather*}
+\theta=V\!\int\!B_z\,\dd z=\frac\pi4\ \xrightarrow{\ \bar B=1{,}49\ \mathrm T\ }\ L=13{,}2\ \mathrm{mm}\ \xrightarrow{\ p\propto L\ }\ \gamma_{50\,\mathrm W}=1{,}4\times10^{-5}\\
+\xrightarrow{\ +1/ER+\Gamma^2/\pi^2+\delta^2+\mathrm{Var}(\delta\theta)\ }\ I=39{,}7\ \mathrm{dB}.
+\end{gather*}
+
+\textbf{Bilan du prolongement.} Le cahier des charges est tenu à $50$\,W par un cristal de TGG de $13{,}2$\,mm utiles dans un aimant NdFeB à trois anneaux, sous deux conditions : monture régulée en température et composants à $ER\geq45$\,dB. La tolérance spectrale doit être ramenée à $\pm6$\,nm, ou un second étage ajouté. Au-delà de $240$\,W, le schéma compensé ($\beta=-67{,}5^\circ$) devient nécessaire. Le modèle des charges est validé par éléments finis à $0{,}2\,\%$ près ; la perméabilité $\mu_r=1{,}05$ du NdFeB réduit le champ de $4{,}4\,\%$. Le champ de température est validé à $0{,}4\,\%$ près ; avec une interface d'indium, l'échauffement du cristal décale la rotation de $0{,}03^\circ$ seulement à $50$\,W.
+
+\textbf{Perspectives.}
+\begin{enumerate}\itemsep0pt
+\item Mesure de $V(1064\ \mathrm{nm})$, de $Q$ et de $\kappa$ sur le lot de TGG.
+\item Cartographie de $B_z(z)$ à la sonde de Hall, comparée à la Fig.~\ref{fig:bz}b.
+\item Mesure de $I(T)$ entre $25$ et $40\,^\circ$C : pente attendue $-0{,}208^\circ$/K.
+\item Montée en puissance jusqu'à $50$\,W : isolation, focale thermique, dérive de réglage.
+\end{enumerate}
+
+
+\begin{thebibliography}{99}\small
+\bibitem{khaz99} E.\,A. Khazanov \emph{et al.}, \emph{Investigation of self-induced depolarization of laser radiation in terbium gallium garnet}, IEEE J. Quantum Electron. \textbf{35}, 1116 (1999).
+\bibitem{khaz04} E.\,A. Khazanov \emph{et al.}, \emph{Compensation of thermally induced modal distortions in Faraday isolators}, IEEE J. Quantum Electron. \textbf{40}, 1500 (2004).
+\bibitem{khazintech} E.\,A. Khazanov, \emph{Faraday isolators for high average power lasers}, IntechOpen.
+\bibitem{zhel} D.\,S. Zheleznov \emph{et al.}, \emph{Faraday rotators with short magneto-optical elements for 50-kW laser power}, IEEE J. Quantum Electron. \textbf{43}, 451 (2007).
+\bibitem{ligo} LIGO Scientific Collaboration, \emph{The Advanced LIGO Input Optics}, arXiv:1601.05442.
+\bibitem{trenec} G. Trénec, W. Volondat, O. Cugat, J. Vigué, \emph{Permanent magnets for Faraday rotators inspired by the design of the magic sphere}, Appl. Opt. \textbf{50}, 4788 (2011).
+\bibitem{shira} M. Shirasaki, K. Asama, \emph{Compact optical isolator for fibers using birefringent wedges}, Appl. Opt. \textbf{21}, 4296 (1982).
+\bibitem{saleh} B.\,E.\,A. Saleh, M.\,C. Teich, \emph{Fundamentals of Photonics}, Wiley ; A.\,K. Zvezdin, V.\,A. Kotov, \emph{Modern Magnetooptics and Magnetooptical Materials}, IOP (1997) ; L.\,D. Landau, E.\,M. Lifshitz, \emph{Electrodynamics of Continuous Media}, Pergamon.
+\bibitem{rsc} Constantes de Verdet du TGG et du TSAG de 405 à 1064\,nm, CrystEngComm, données supplémentaires d3ce00233k (table S2).
+\bibitem{ng} Northrop Grumman SYNOPTICS, fiches TGG et KTF.
+\bibitem{andrews} Mesures comparées TGG et TSAG, Andrews University, digitalcommons.andrews.edu/pubs/1 (2016).
+\bibitem{coherent} Coherent, \emph{Magneto-optic LPE garnet Faraday rotator crystals}, fiche technique.
+\bibitem{patent} Brevet US 6\,775\,052, \emph{Hard magnetic garnet material, Faraday rotator}.
+\end{thebibliography}
+
+
+
+\end{document}
